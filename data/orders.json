@@ -1,0 +1,7 @@
+[
+  {"order_id": "ORD1001", "customer": "Ravi", "item": "Wireless Earbuds", "category": "electronics", "price": 2499, "status": "delivered", "delivered_on": "2026-12-15"},
+  {"order_id": "ORD1002", "customer": "Priya", "item": "Running Shoes", "category": "footwear", "price": 3199, "status": "shipped", "expected_delivery": "2026-12-22", "courier": "BlueDart"},
+  {"order_id": "ORD1003", "customer": "Arjun", "item": "Smartwatch", "category": "electronics", "price": 5999, "status": "delivered", "delivered_on": "2026-12-01"},
+  {"order_id": "ORD1004", "customer": "Meena", "item": "Cotton T-Shirt", "category": "clothing", "price": 799, "status": "delivered", "delivered_on": "2026-12-08"},
+  {"order_id": "ORD1005", "customer": "Karan", "item": "Phone Case", "category": "accessories", "price": 399, "status": "delivered", "delivered_on": "2026-12-14"}
+]

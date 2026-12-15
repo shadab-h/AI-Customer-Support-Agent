@@ -1,0 +1,132 @@
+ShopEasy support agent - test run   (model=gemini-3.5-flash-lite, today=2026-12-20)
+================================================================================
+
+[Q1] Policy question (RAG)   (session: test-Q1-013dd6)
+  USER : What is the return policy for electronics?
+  AGENT: Electronics can be returned within 7 days of delivery, provided they are unused and in their original packaging (Source: return_policy.md).
+  [tools: search_policy_documents({"query": "electronics return policy"})]
+  [sources: return_policy.md, warranty_policy.md]
+--------------------------------------------------------------------------------
+
+[Q2] Order status (tool)   (session: test-Q2-360bca)
+  USER : Where is my order ORD1002?
+  AGENT: Your order for Running Shoes (ORD1002) has been shipped via BlueDart and is expected to be delivered by December 22, 2026.
+  [tools: get_order_details({"order_id": "ORD1002"})]
+  [sources: none]
+--------------------------------------------------------------------------------
+
+[Q3] Eligible return -> request created   (session: test-Q3-e4a3d0)
+  USER : I want to return ORD1001, the earbuds don't fit well.
+  AGENT: I have successfully created your return request (ID: RET0001) for the Wireless Earbuds (ORD1001). 
+         
+         Please ensure the item is unused and in its original packaging when our courier picks it up. Your refund will be credited to your original payment method within 5–7 business days after pickup (Source: return_policy.md).
+  [tools: check_return_eligibility({"order_id": "ORD1001"}), create_return_request({"order_id": "ORD1001", "reason": "the earbuds don't fit well"})]
+  [sources: return_policy.md]
+--------------------------------------------------------------------------------
+
+[Q4] Ineligible return (window expired)   (session: test-Q4-795065)
+  USER : Please return my order ORD1003.
+  AGENT: I'm sorry, but I cannot process a return for your order ORD1003. According to our return policy, electronics can be returned within 7 days of delivery. Since your order was delivered on December 1, 2026 (19 days ago), the return window has closed (Source: return_policy.md).
+  [tools: check_return_eligibility({"order_id": "ORD1003"})]
+  [sources: return_policy.md]
+--------------------------------------------------------------------------------
+
+[Q5] Eligibility question (clothing)   (session: test-Q5-505ac7)
+  USER : Can I return ORD1004?
+  AGENT: Yes, order ORD1004 is eligible for a return! 
+         
+         It was delivered 12 days ago, which is within the 15-day return window for clothing items (Source: return_policy.md). 
+         
+         If you would like to proceed with the return, please let me know your reason for returning the item, and I can file the return request for you. Please note that the item must have its original tags attached (Source: return_policy.md).
+  [tools: check_return_eligibility({"order_id": "ORD1004"})]
+  [sources: return_policy.md]
+--------------------------------------------------------------------------------
+
+[Q6] Non-returnable accessory   (session: test-Q6-c54c82)
+  USER : Return ORD1005 please.
+  AGENT: I'm sorry, but order ORD1005 (Phone Case) is not eligible for a return. According to our return policy, accessories priced below ₹500 are non-returnable (this item costs ₹399) (Source: return_policy.md).
+  [tools: check_return_eligibility({"order_id": "ORD1005"})]
+  [sources: return_policy.md]
+--------------------------------------------------------------------------------
+
+[Q7] Warranty + order (RAG + tool)   (session: test-Q7-00b7f0)
+  USER : Is water damage covered under warranty for my smartwatch ORD1003?
+  AGENT: Water damage is not covered under warranty for your smartwatch. According to our warranty policy, physical damage and water damage are strictly excluded from coverage (Source: warranty_policy.md).
+  [tools: get_order_details({"order_id": "ORD1003"}), search_policy_documents({"query": "smartwatch water damage warranty exclusion limits"})]
+  [sources: warranty_policy.md]
+--------------------------------------------------------------------------------
+
+[Q8] Missing info -> ask for order ID   (session: test-Q8-428803)
+  USER : I want to return my order.
+  AGENT: I would be happy to help you with that! Could you please share your order ID and the reason for the return?
+  [tools: none]
+  [sources: none]
+--------------------------------------------------------------------------------
+
+[Q9] Unknown order -> no made-up details   (session: test-Q9-d8f682)
+  USER : Where is ORD9999?
+  AGENT: I couldn't find an order with the ID ORD9999. Could you please double-check your order ID and let me know?
+  [tools: get_order_details({"order_id": "ORD9999"})]
+  [sources: none]
+--------------------------------------------------------------------------------
+
+[Q10] Off-topic -> polite decline   (session: test-Q10-7d7497)
+  USER : Who won the cricket match yesterday?
+  AGENT: I cannot help with sports scores or general news. I am here to help you with ShopEasy store policies, checking your orders, or filing return requests! Let me know if you need assistance with any of those.
+  [tools: none]
+  [sources: none]
+--------------------------------------------------------------------------------
+
+[M1] Multi-turn: order ID given later, then reason   (session: test-M1-7f49a0)
+  USER : I want to return my order.
+  AGENT: I can certainly help you with that! Could you please share your order ID and the reason for the return?
+  [tools: none]
+  [sources: none]
+  USER : It's ORD1004.
+  AGENT: Your Cotton T-Shirt (ORD1004) is fully eligible for a return! 
+         
+         Could you please let me know the reason for your return so I can go ahead and file the request for you? (Source: return_policy.md)
+  [tools: check_return_eligibility({"order_id": "ORD1004"})]
+  [sources: return_policy.md]
+  USER : The T-shirt is too small. The tags are still attached.
+  AGENT: I have successfully created your return request (Request ID: RET0002). 
+         
+         Please ensure the tags are attached when you hand it over for pickup. Your refund will be credited to your original payment method within 5–7 business days after pickup (Source: return_policy.md). Let me know if you need help with anything else!
+  [tools: create_return_request({"order_id": "ORD1004", "reason": "The T-shirt is too small."})]
+  [sources: none]
+--------------------------------------------------------------------------------
+
+[M2] Multi-turn: follow-up question about earlier order   (session: test-M2-f38a0b)
+  USER : Hi, my order ID is ORD1002.
+  AGENT: Hi Priya! I found your order for Running Shoes (ORD1002), priced at ₹3,199. It is currently shipped and expected to be delivered by December 22, 2026, via BlueDart. 
+         
+         How can I help you with this order today?
+  [tools: get_order_details({"order_id": "ORD1002"})]
+  [sources: none]
+  USER : When will it arrive, and which courier is delivering it?
+  AGENT: Your Running Shoes are expected to arrive on December 22, 2026, and they are being delivered by BlueDart. Let me know if you need help with anything else!
+  [tools: none]
+  [sources: none]
+--------------------------------------------------------------------------------
+
+returns.json after the run (2 request(s)):
+[
+  {
+    "request_id": "RET0001",
+    "order_id": "ORD1001",
+    "customer": "Ravi",
+    "item": "Wireless Earbuds",
+    "reason": "the earbuds don't fit well",
+    "status": "pending_pickup",
+    "created_at": "2026-12-15T14:51:06+00:00"
+  },
+  {
+    "request_id": "RET0002",
+    "order_id": "ORD1004",
+    "customer": "Meena",
+    "item": "Cotton T-Shirt",
+    "reason": "The T-shirt is too small.",
+    "status": "pending_pickup",
+    "created_at": "2026-12-15T14:52:15+00:00"
+  }
+]

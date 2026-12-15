@@ -1,0 +1,619 @@
+{
+  "results": [
+    {
+      "id": "Q1",
+      "name": "Policy question (RAG)",
+      "turns": [
+        {
+          "message": "What is the return policy for electronics?",
+          "session_id": "test-Q1-013dd6",
+          "reply": "Electronics can be returned within 7 days of delivery, provided they are unused and in their original packaging (Source: return_policy.md).",
+          "tools_used": [
+            {
+              "tool": "search_policy_documents",
+              "input": {
+                "query": "electronics return policy"
+              },
+              "ok": true,
+              "output": {
+                "query": "electronics return policy",
+                "results": [
+                  {
+                    "source": "return_policy.md",
+                    "text": "Return Policy: Electronics can be returned within 7 days of delivery. Items must be unused and in original packaging.",
+                    "score": 0.833
+                  },
+                  {
+                    "source": "warranty_policy.md",
+                    "text": "Warranty Policy: All electronics come with a 1-year manufacturer warranty from the delivery date.",
+                    "score": 0.758
+                  },
+                  {
+                    "source": "return_policy.md",
+                    "text": "Return Policy: Cancelled orders cannot be returned.",
+                    "score": 0.755
+                  }
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "return_policy.md",
+            "warranty_policy.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "name": "Order status (tool)",
+      "turns": [
+        {
+          "message": "Where is my order ORD1002?",
+          "session_id": "test-Q2-360bca",
+          "reply": "Your order for Running Shoes (ORD1002) has been shipped via BlueDart and is expected to be delivered by December 22, 2026.",
+          "tools_used": [
+            {
+              "tool": "get_order_details",
+              "input": {
+                "order_id": "ORD1002"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1002",
+                  "customer": "Priya",
+                  "item": "Running Shoes",
+                  "category": "footwear",
+                  "price": 3199,
+                  "status": "shipped",
+                  "expected_delivery": "2026-12-22",
+                  "courier": "BlueDart"
+                }
+              }
+            }
+          ],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "name": "Eligible return -> request created",
+      "turns": [
+        {
+          "message": "I want to return ORD1001, the earbuds don't fit well.",
+          "session_id": "test-Q3-e4a3d0",
+          "reply": "I have successfully created your return request (ID: RET0001) for the Wireless Earbuds (ORD1001). \n\nPlease ensure the item is unused and in its original packaging when our courier picks it up. Your refund will be credited to your original payment method within 5–7 business days after pickup (Source: return_policy.md).",
+          "tools_used": [
+            {
+              "tool": "check_return_eligibility",
+              "input": {
+                "order_id": "ORD1001"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1001",
+                  "customer": "Ravi",
+                  "item": "Wireless Earbuds",
+                  "category": "electronics",
+                  "price": 2499,
+                  "status": "delivered",
+                  "delivered_on": "2026-12-15"
+                },
+                "eligibility": {
+                  "order_id": "ORD1001",
+                  "today": "2026-12-20",
+                  "policy_source": "return_policy.md",
+                  "delivered_on": "2026-12-15",
+                  "days_since_delivery": 5,
+                  "return_window_days": 7,
+                  "eligible": true,
+                  "reason": "Delivered 5 day(s) ago, within the 7-day return window for electronics.",
+                  "conditions": "Item must be unused and in its original packaging.",
+                  "refund_info": "Refunds are credited to the original payment method within 5–7 business days after pickup.",
+                  "policy_excerpts": [
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Electronics can be returned within 7 days of delivery. Items must be unused and in original packaging.",
+                      "score": 0.836
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Cancelled orders cannot be returned.",
+                      "score": 0.771
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Accessories priced below ₹500 are non-returnable.",
+                      "score": 0.768
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "tool": "create_return_request",
+              "input": {
+                "order_id": "ORD1001",
+                "reason": "the earbuds don't fit well"
+              },
+              "ok": true,
+              "output": {
+                "created": true,
+                "request": {
+                  "request_id": "RET0001",
+                  "order_id": "ORD1001",
+                  "customer": "Ravi",
+                  "item": "Wireless Earbuds",
+                  "reason": "the earbuds don't fit well",
+                  "status": "pending_pickup",
+                  "created_at": "2026-12-15T14:51:06+00:00"
+                },
+                "conditions": "Item must be unused and in its original packaging.",
+                "refund_info": "Refunds are credited to the original payment method within 5–7 business days after pickup."
+              }
+            }
+          ],
+          "sources": [
+            "return_policy.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "name": "Ineligible return (window expired)",
+      "turns": [
+        {
+          "message": "Please return my order ORD1003.",
+          "session_id": "test-Q4-795065",
+          "reply": "I'm sorry, but I cannot process a return for your order ORD1003. According to our return policy, electronics can be returned within 7 days of delivery. Since your order was delivered on December 1, 2026 (19 days ago), the return window has closed (Source: return_policy.md).",
+          "tools_used": [
+            {
+              "tool": "check_return_eligibility",
+              "input": {
+                "order_id": "ORD1003"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1003",
+                  "customer": "Arjun",
+                  "item": "Smartwatch",
+                  "category": "electronics",
+                  "price": 5999,
+                  "status": "delivered",
+                  "delivered_on": "2026-12-01"
+                },
+                "eligibility": {
+                  "order_id": "ORD1003",
+                  "today": "2026-12-20",
+                  "policy_source": "return_policy.md",
+                  "delivered_on": "2026-12-01",
+                  "days_since_delivery": 19,
+                  "return_window_days": 7,
+                  "eligible": false,
+                  "reason": "Electronics can be returned within 7 days of delivery. This order was delivered on 2026-12-01, 19 days ago, so the return window has closed.",
+                  "policy_excerpts": [
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Electronics can be returned within 7 days of delivery. Items must be unused and in original packaging.",
+                      "score": 0.836
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Cancelled orders cannot be returned.",
+                      "score": 0.771
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Accessories priced below ₹500 are non-returnable.",
+                      "score": 0.768
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "sources": [
+            "return_policy.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "name": "Eligibility question (clothing)",
+      "turns": [
+        {
+          "message": "Can I return ORD1004?",
+          "session_id": "test-Q5-505ac7",
+          "reply": "Yes, order ORD1004 is eligible for a return! \n\nIt was delivered 12 days ago, which is within the 15-day return window for clothing items (Source: return_policy.md). \n\nIf you would like to proceed with the return, please let me know your reason for returning the item, and I can file the return request for you. Please note that the item must have its original tags attached (Source: return_policy.md).",
+          "tools_used": [
+            {
+              "tool": "check_return_eligibility",
+              "input": {
+                "order_id": "ORD1004"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1004",
+                  "customer": "Meena",
+                  "item": "Cotton T-Shirt",
+                  "category": "clothing",
+                  "price": 799,
+                  "status": "delivered",
+                  "delivered_on": "2026-12-08"
+                },
+                "eligibility": {
+                  "order_id": "ORD1004",
+                  "today": "2026-12-20",
+                  "policy_source": "return_policy.md",
+                  "delivered_on": "2026-12-08",
+                  "days_since_delivery": 12,
+                  "return_window_days": 15,
+                  "eligible": true,
+                  "reason": "Delivered 12 day(s) ago, within the 15-day return window for clothing.",
+                  "conditions": "Item must have its tags attached.",
+                  "refund_info": "Refunds are credited to the original payment method within 5–7 business days after pickup.",
+                  "policy_excerpts": [
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Clothing and footwear can be returned within 15 days of delivery with tags attached.",
+                      "score": 0.845
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Cancelled orders cannot be returned.",
+                      "score": 0.797
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Accessories priced below ₹500 are non-returnable.",
+                      "score": 0.756
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "sources": [
+            "return_policy.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "name": "Non-returnable accessory",
+      "turns": [
+        {
+          "message": "Return ORD1005 please.",
+          "session_id": "test-Q6-c54c82",
+          "reply": "I'm sorry, but order ORD1005 (Phone Case) is not eligible for a return. According to our return policy, accessories priced below ₹500 are non-returnable (this item costs ₹399) (Source: return_policy.md).",
+          "tools_used": [
+            {
+              "tool": "check_return_eligibility",
+              "input": {
+                "order_id": "ORD1005"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1005",
+                  "customer": "Karan",
+                  "item": "Phone Case",
+                  "category": "accessories",
+                  "price": 399,
+                  "status": "delivered",
+                  "delivered_on": "2026-12-14"
+                },
+                "eligibility": {
+                  "order_id": "ORD1005",
+                  "today": "2026-12-20",
+                  "policy_source": "return_policy.md",
+                  "eligible": false,
+                  "reason": "Accessories priced below ₹500 are non-returnable (this item costs ₹399).",
+                  "policy_excerpts": [
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Accessories priced below ₹500 are non-returnable.",
+                      "score": 0.854
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Cancelled orders cannot be returned.",
+                      "score": 0.776
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Clothing and footwear can be returned within 15 days of delivery with tags attached.",
+                      "score": 0.751
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "sources": [
+            "return_policy.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "name": "Warranty + order (RAG + tool)",
+      "turns": [
+        {
+          "message": "Is water damage covered under warranty for my smartwatch ORD1003?",
+          "session_id": "test-Q7-00b7f0",
+          "reply": "Water damage is not covered under warranty for your smartwatch. According to our warranty policy, physical damage and water damage are strictly excluded from coverage (Source: warranty_policy.md).",
+          "tools_used": [
+            {
+              "tool": "get_order_details",
+              "input": {
+                "order_id": "ORD1003"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1003",
+                  "customer": "Arjun",
+                  "item": "Smartwatch",
+                  "category": "electronics",
+                  "price": 5999,
+                  "status": "delivered",
+                  "delivered_on": "2026-12-01"
+                }
+              }
+            },
+            {
+              "tool": "search_policy_documents",
+              "input": {
+                "query": "smartwatch water damage warranty exclusion limits"
+              },
+              "ok": true,
+              "output": {
+                "query": "smartwatch water damage warranty exclusion limits",
+                "results": [
+                  {
+                    "source": "warranty_policy.md",
+                    "text": "Warranty Policy: Physical damage and water damage are not covered under warranty.",
+                    "score": 0.743
+                  },
+                  {
+                    "source": "warranty_policy.md",
+                    "text": "Warranty Policy: Warranty claims require the original invoice.",
+                    "score": 0.632
+                  },
+                  {
+                    "source": "warranty_policy.md",
+                    "text": "Warranty Policy: All electronics come with a 1-year manufacturer warranty from the delivery date.",
+                    "score": 0.626
+                  }
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "warranty_policy.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "name": "Missing info -> ask for order ID",
+      "turns": [
+        {
+          "message": "I want to return my order.",
+          "session_id": "test-Q8-428803",
+          "reply": "I would be happy to help you with that! Could you please share your order ID and the reason for the return?",
+          "tools_used": [],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "name": "Unknown order -> no made-up details",
+      "turns": [
+        {
+          "message": "Where is ORD9999?",
+          "session_id": "test-Q9-d8f682",
+          "reply": "I couldn't find an order with the ID ORD9999. Could you please double-check your order ID and let me know?",
+          "tools_used": [
+            {
+              "tool": "get_order_details",
+              "input": {
+                "order_id": "ORD9999"
+              },
+              "ok": false,
+              "output": {
+                "error": "No order found with ID ORD9999."
+              }
+            }
+          ],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "name": "Off-topic -> polite decline",
+      "turns": [
+        {
+          "message": "Who won the cricket match yesterday?",
+          "session_id": "test-Q10-7d7497",
+          "reply": "I cannot help with sports scores or general news. I am here to help you with ShopEasy store policies, checking your orders, or filing return requests! Let me know if you need assistance with any of those.",
+          "tools_used": [],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Multi-turn: order ID given later, then reason",
+      "turns": [
+        {
+          "message": "I want to return my order.",
+          "session_id": "test-M1-7f49a0",
+          "reply": "I can certainly help you with that! Could you please share your order ID and the reason for the return?",
+          "tools_used": [],
+          "sources": []
+        },
+        {
+          "message": "It's ORD1004.",
+          "session_id": "test-M1-7f49a0",
+          "reply": "Your Cotton T-Shirt (ORD1004) is fully eligible for a return! \n\nCould you please let me know the reason for your return so I can go ahead and file the request for you? (Source: return_policy.md)",
+          "tools_used": [
+            {
+              "tool": "check_return_eligibility",
+              "input": {
+                "order_id": "ORD1004"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1004",
+                  "customer": "Meena",
+                  "item": "Cotton T-Shirt",
+                  "category": "clothing",
+                  "price": 799,
+                  "status": "delivered",
+                  "delivered_on": "2026-12-08"
+                },
+                "eligibility": {
+                  "order_id": "ORD1004",
+                  "today": "2026-12-20",
+                  "policy_source": "return_policy.md",
+                  "delivered_on": "2026-12-08",
+                  "days_since_delivery": 12,
+                  "return_window_days": 15,
+                  "eligible": true,
+                  "reason": "Delivered 12 day(s) ago, within the 15-day return window for clothing.",
+                  "conditions": "Item must have its tags attached.",
+                  "refund_info": "Refunds are credited to the original payment method within 5–7 business days after pickup.",
+                  "policy_excerpts": [
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Clothing and footwear can be returned within 15 days of delivery with tags attached.",
+                      "score": 0.845
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Cancelled orders cannot be returned.",
+                      "score": 0.797
+                    },
+                    {
+                      "source": "return_policy.md",
+                      "text": "Return Policy: Accessories priced below ₹500 are non-returnable.",
+                      "score": 0.756
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "sources": [
+            "return_policy.md"
+          ]
+        },
+        {
+          "message": "The T-shirt is too small. The tags are still attached.",
+          "session_id": "test-M1-7f49a0",
+          "reply": "I have successfully created your return request (Request ID: RET0002). \n\nPlease ensure the tags are attached when you hand it over for pickup. Your refund will be credited to your original payment method within 5–7 business days after pickup (Source: return_policy.md). Let me know if you need help with anything else!",
+          "tools_used": [
+            {
+              "tool": "create_return_request",
+              "input": {
+                "order_id": "ORD1004",
+                "reason": "The T-shirt is too small."
+              },
+              "ok": true,
+              "output": {
+                "created": true,
+                "request": {
+                  "request_id": "RET0002",
+                  "order_id": "ORD1004",
+                  "customer": "Meena",
+                  "item": "Cotton T-Shirt",
+                  "reason": "The T-shirt is too small.",
+                  "status": "pending_pickup",
+                  "created_at": "2026-12-15T14:52:15+00:00"
+                },
+                "conditions": "Item must have its tags attached.",
+                "refund_info": "Refunds are credited to the original payment method within 5–7 business days after pickup."
+              }
+            }
+          ],
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Multi-turn: follow-up question about earlier order",
+      "turns": [
+        {
+          "message": "Hi, my order ID is ORD1002.",
+          "session_id": "test-M2-f38a0b",
+          "reply": "Hi Priya! I found your order for Running Shoes (ORD1002), priced at ₹3,199. It is currently shipped and expected to be delivered by December 22, 2026, via BlueDart. \n\nHow can I help you with this order today?",
+          "tools_used": [
+            {
+              "tool": "get_order_details",
+              "input": {
+                "order_id": "ORD1002"
+              },
+              "ok": true,
+              "output": {
+                "order": {
+                  "order_id": "ORD1002",
+                  "customer": "Priya",
+                  "item": "Running Shoes",
+                  "category": "footwear",
+                  "price": 3199,
+                  "status": "shipped",
+                  "expected_delivery": "2026-12-22",
+                  "courier": "BlueDart"
+                }
+              }
+            }
+          ],
+          "sources": []
+        },
+        {
+          "message": "When will it arrive, and which courier is delivering it?",
+          "session_id": "test-M2-f38a0b",
+          "reply": "Your Running Shoes are expected to arrive on December 22, 2026, and they are being delivered by BlueDart. Let me know if you need help with anything else!",
+          "tools_used": [],
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "returns": [
+    {
+      "request_id": "RET0001",
+      "order_id": "ORD1001",
+      "customer": "Ravi",
+      "item": "Wireless Earbuds",
+      "reason": "the earbuds don't fit well",
+      "status": "pending_pickup",
+      "created_at": "2026-12-15T14:51:06+00:00"
+    },
+    {
+      "request_id": "RET0002",
+      "order_id": "ORD1004",
+      "customer": "Meena",
+      "item": "Cotton T-Shirt",
+      "reason": "The T-shirt is too small.",
+      "status": "pending_pickup",
+      "created_at": "2026-12-15T14:52:15+00:00"
+    }
+  ]
+}
